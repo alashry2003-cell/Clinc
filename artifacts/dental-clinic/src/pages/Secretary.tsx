@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getStatusBadgeColor, getStatusLabel, formatTime } from "@/lib/formatters";
 import { motion, AnimatePresence } from "framer-motion";
-import { CheckCircle, Clock, UserCheck, XCircle, Ban, RefreshCw, CalendarDays, AlertCircle } from "lucide-react";
+import { CheckCircle, Clock, UserCheck, XCircle, Ban, RefreshCw, CalendarDays, AlertCircle, ArrowRightLeft } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
@@ -214,9 +214,22 @@ export default function Secretary() {
                         </Button>
                       )}
                       {appt.status === "in_examination" && (
-                        <span className="text-xs text-teal-700 font-medium px-2 py-1 bg-teal-100 rounded-full">
-                          جاري الكشف...
-                        </span>
+                        <>
+                          <span className="text-xs text-teal-700 font-medium px-2 py-1 bg-teal-100 rounded-full">
+                            جاري الكشف...
+                          </span>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-8 px-3 text-xs gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50"
+                            onClick={() => changeStatus(appt.id, "waiting", "تم نقل المريض للانتظار")}
+                            disabled={updateAppointment.isPending}
+                            title="نقل للانتظار"
+                          >
+                            <ArrowRightLeft className="w-3.5 h-3.5" />
+                            نقل للانتظار
+                          </Button>
+                        </>
                       )}
                       {(appt.status === "scheduled" || appt.status === "waiting") && (
                         <>
