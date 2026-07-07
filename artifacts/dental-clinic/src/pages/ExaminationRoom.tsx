@@ -23,6 +23,7 @@ import { Stethoscope, RefreshCw, CheckCircle, Clock, User, Phone, AlertCircle, C
 import { Link } from "wouter";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { PrintReceipt, type ReceiptData } from "@/components/PrintReceipt";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -162,6 +163,7 @@ export default function ExaminationRoom() {
   // Track previous patient to detect new arrivals
   const prevPatientId = useRef<number | null>(null);
   const [newArrival, setNewArrival] = useState(false);
+  const [receipt, setReceipt] = useState<ReceiptData | null>(null);
 
   useEffect(() => {
     const currentId = current?.id ?? null;
@@ -244,6 +246,19 @@ export default function ExaminationRoom() {
       queryClient.invalidateQueries({ queryKey: getGetPatientAppointmentsQueryKey(current.patientId) });
     }
     toast.success("اكتملت الجلسة بنجاح");
+
+    // Show printable receipt
+    const selectedTreatment = treatments?.find(t => t.id === data.treatmentId);
+    setReceipt({
+      patientName: current.patientName ?? "",
+      treatmentName: selectedTreatment?.name ?? current.treatmentName,
+      appointmentDate: current.appointmentDate,
+      notes: data.notes,
+      cost: data.cost,
+      paymentAmount: data.paymentAmount,
+      paymentMethod: data.paymentMethod,
+    });
+
     form.reset();
   };
 
@@ -441,6 +456,15 @@ export default function ExaminationRoom() {
             </Card>
           </div>
         </div>
+      )}
+
+      {/* Print receipt dialog */}
+      {receipt && (
+        <PrintReceipt
+          open={!!receipt}
+          onClose={() => setReceipt(null)}
+          data={receipt}
+        />
       )}
 
       {/* Completed today */}
