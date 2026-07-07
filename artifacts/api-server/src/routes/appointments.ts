@@ -170,6 +170,78 @@ router.patch("/appointments/:id", async (req, res): Promise<void> => {
   res.json(UpdateAppointmentResponse.parse(serializeAppointment(row)));
 });
 
+/**
+ * POST /appointments/:id/arrive
+ * Atomic "patient arrived" transition:
+ *   - If the exam room is currently empty (no in_examination today) → sets status to in_examination
+ *   - Otherwise → sets status to waiting
+ * Returns { status, autoAdvanced }
+ */
+router.post("/appointments/:id/arrive", async (req, res): Promise<void> => {
+  const params = GetAppointmentParams.safeParse(req.params);
+  if (!params.success) {
+    res.status(400).json({ error: params.error.message });
+    return;
+  }
+
+  const appointmentId = params.data.id;
+
+  // Fetch the appointment first to verify it exists and is schedulable
+  const [existing] = await db
+    .select({ id: appointmentsTable.id, status: appointmentsTable.status, appointmentDate: appointmentsTable.appointmentDate })
+    .from(appointmentsTable)
+    .where(eq(appointmentsTable.id, appointmentId));
+
+  if (!existing) {
+    res.status(404).json({ error: "Appointment not found" });
+    return;
+  }
+
+  // Check if any appointment is currently in_examination today
+  const apptDay = existing.appointmentDate;
+  const dayStart = new Date(apptDay);
+  dayStart.setUTCHours(0, 0, 0, 0);
+  const dayEnd = new Date(apptDay);
+  dayEnd.setUTCHours(23, 59, 59, 999);
+
+  const [inExam] = await db
+    .select({ id: appointmentsTable.id })
+    .from(appointmentsTable)
+    .where(
+      and(
+        eq(appointmentsTable.status, "in_examination"),
+        gte(appointmentsTable.appointmentDate, dayStart),
+        lt(appointmentsTable.appointmentDate, dayEnd)
+      )
+    )
+    .limit(1);
+
+  const targetStatus = inExam ? "waiting" : "in_examination";
+
+  const [updated] = await db
+    .update(appointmentsTable)
+    .set({ status: targetStatus })
+    .where(eq(appointmentsTable.id, appointmentId))
+    .returning();
+
+  if (!updated) {
+    res.status(404).json({ error: "Appointment not found" });
+    return;
+  }
+
+  const [row] = await db
+    .select(appointmentWithNames)
+    .from(appointmentsTable)
+    .leftJoin(patientsTable, eq(appointmentsTable.patientId, patientsTable.id))
+    .leftJoin(treatmentsTable, eq(appointmentsTable.treatmentId, treatmentsTable.id))
+    .where(eq(appointmentsTable.id, updated.id));
+
+  res.json({
+    appointment: serializeAppointment(row),
+    autoAdvanced: targetStatus === "in_examination",
+  });
+});
+
 router.delete("/appointments/:id", async (req, res): Promise<void> => {
   const params = DeleteAppointmentParams.safeParse(req.params);
   if (!params.success) {

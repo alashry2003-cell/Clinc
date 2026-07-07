@@ -7,10 +7,12 @@ import { getStatusBadgeColor, getStatusLabel, formatTime } from "@/lib/formatter
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, Clock, UserCheck, XCircle, Ban, RefreshCw, CalendarDays, AlertCircle } from "lucide-react";
 import { Link } from "wouter";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-const statusOrder: Record<string, number> = {
+type AppointmentStatus = "scheduled" | "waiting" | "in_examination" | "completed" | "cancelled" | "no_show";
+
+const statusOrder: Record<AppointmentStatus, number> = {
   in_examination: 0,
   waiting: 1,
   scheduled: 2,
@@ -21,9 +23,8 @@ const statusOrder: Record<string, number> = {
 
 export default function Secretary() {
   const queryClient = useQueryClient();
-
-  // Get today's date string for filtering
   const todayStr = new Date().toISOString().slice(0, 10);
+  const [arrivingId, setArrivingId] = useState<number | null>(null);
 
   const { data: appointments, isLoading, isError, refetch } = useListAppointments(
     { date: todayStr },
@@ -40,9 +41,32 @@ export default function Secretary() {
     return () => clearInterval(interval);
   }, [queryClient, todayStr]);
 
-  const changeStatus = (id: number, status: string, label: string) => {
+  /** Atomic arrive: server decides waiting vs in_examination */
+  const handleArrive = async (id: number) => {
+    setArrivingId(id);
+    try {
+      const res = await fetch(`/api/appointments/${id}/arrive`, { method: "POST" });
+      if (!res.ok) throw new Error(await res.text());
+      const { autoAdvanced } = await res.json() as { autoAdvanced: boolean };
+      queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey({ date: todayStr }) });
+      if (autoAdvanced) {
+        toast("🔔 تم إرسال المريض مباشرة للكشف — الغرفة كانت فاضية", {
+          duration: 5000,
+          style: { background: "#0f766e", color: "#fff" },
+        });
+      } else {
+        toast.success("تم تسجيل وصول المريض — في الانتظار");
+      }
+    } catch {
+      toast.error("حدث خطأ أثناء تسجيل الوصول");
+    } finally {
+      setArrivingId(null);
+    }
+  };
+
+  const changeStatus = (id: number, status: AppointmentStatus, label: string) => {
     updateAppointment.mutate(
-      { id, data: { status: status as "scheduled" | "waiting" | "in_examination" | "completed" | "cancelled" | "no_show" } },
+      { id, data: { status } },
       {
         onSuccess: () => {
           queryClient.invalidateQueries({ queryKey: getListAppointmentsQueryKey({ date: todayStr }) });
@@ -54,7 +78,7 @@ export default function Secretary() {
   };
 
   const sorted = [...(appointments ?? [])].sort(
-    (a, b) => (statusOrder[a.status] ?? 9) - (statusOrder[b.status] ?? 9)
+    (a, b) => (statusOrder[a.status as AppointmentStatus] ?? 9) - (statusOrder[b.status as AppointmentStatus] ?? 9)
   );
 
   const counts = {
@@ -89,10 +113,10 @@ export default function Secretary() {
       {/* Status summary */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { label: "مجدول", count: counts.scheduled, color: "text-blue-600", bg: "bg-blue-50", icon: <Clock className="w-4 h-4" /> },
-          { label: "في الانتظار", count: counts.waiting, color: "text-amber-600", bg: "bg-amber-50", icon: <UserCheck className="w-4 h-4" /> },
-          { label: "في الكشف", count: counts.in_examination, color: "text-teal-600", bg: "bg-teal-50", icon: <CheckCircle className="w-4 h-4" /> },
-          { label: "مكتمل", count: counts.completed, color: "text-green-600", bg: "bg-green-50", icon: <CheckCircle className="w-4 h-4" /> },
+          { label: "مجدول",      count: counts.scheduled,      color: "text-blue-600",  bg: "bg-blue-50",  icon: <Clock className="w-4 h-4" /> },
+          { label: "في الانتظار", count: counts.waiting,        color: "text-amber-600", bg: "bg-amber-50", icon: <UserCheck className="w-4 h-4" /> },
+          { label: "في الكشف",   count: counts.in_examination, color: "text-teal-600",  bg: "bg-teal-50",  icon: <CheckCircle className="w-4 h-4" /> },
+          { label: "مكتمل",      count: counts.completed,       color: "text-green-600", bg: "bg-green-50", icon: <CheckCircle className="w-4 h-4" /> },
         ].map(s => (
           <div key={s.label} className={`${s.bg} rounded-2xl p-4 flex items-center gap-3`}>
             <div className={`${s.color}`}>{s.icon}</div>
@@ -171,11 +195,11 @@ export default function Secretary() {
                           size="sm"
                           variant="outline"
                           className="h-8 px-3 text-xs gap-1.5 border-amber-300 text-amber-700 hover:bg-amber-50"
-                          onClick={() => changeStatus(appt.id, "waiting", "تم تسجيل وصول المريض")}
-                          disabled={updateAppointment.isPending}
+                          onClick={() => handleArrive(appt.id)}
+                          disabled={arrivingId === appt.id}
                         >
                           <UserCheck className="w-3.5 h-3.5" />
-                          وصل
+                          {arrivingId === appt.id ? "..." : "وصل"}
                         </Button>
                       )}
                       {appt.status === "waiting" && (
