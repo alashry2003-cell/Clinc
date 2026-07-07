@@ -560,7 +560,7 @@ components:
           type: string
         status:
           type: string
-          enum: [scheduled, completed, cancelled, no_show]
+          enum: [scheduled, waiting, in_examination, completed, cancelled, no_show]
         notes:
           type: ["string", "null"]
         cost:
@@ -580,7 +580,7 @@ components:
           type: string
         status:
           type: string
-          enum: [scheduled, completed, cancelled, no_show]
+          enum: [scheduled, waiting, in_examination, completed, cancelled, no_show]
         notes:
           type: string
         cost:
@@ -597,7 +597,7 @@ components:
           type: string
         status:
           type: string
-          enum: [scheduled, completed, cancelled, no_show]
+          enum: [scheduled, waiting, in_examination, completed, cancelled, no_show]
         notes:
           type: string
         cost:

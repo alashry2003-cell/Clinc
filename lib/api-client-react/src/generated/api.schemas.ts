@@ -83,6 +83,8 @@ export type AppointmentStatus = typeof AppointmentStatus[keyof typeof Appointmen
 
 export const AppointmentStatus = {
   scheduled: 'scheduled',
+  waiting: 'waiting',
+  in_examination: 'in_examination',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show',
@@ -111,6 +113,8 @@ export type AppointmentInputStatus = typeof AppointmentInputStatus[keyof typeof 
 
 export const AppointmentInputStatus = {
   scheduled: 'scheduled',
+  waiting: 'waiting',
+  in_examination: 'in_examination',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show',
@@ -130,6 +134,8 @@ export type AppointmentUpdateStatus = typeof AppointmentUpdateStatus[keyof typeo
 
 export const AppointmentUpdateStatus = {
   scheduled: 'scheduled',
+  waiting: 'waiting',
+  in_examination: 'in_examination',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show',

@@ -149,7 +149,7 @@ export const GetPatientAppointmentsResponseItem = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()
@@ -172,7 +172,7 @@ export const ListAppointmentsResponseItem = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()
@@ -187,7 +187,7 @@ export const CreateAppointmentBody = zod.object({
   "patientId": zod.number(),
   "treatmentId": zod.number().optional(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']).optional(),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']).optional(),
   "notes": zod.string().optional(),
   "cost": zod.number().optional()
 })
@@ -199,7 +199,7 @@ export const CreateAppointmentResponse = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()
@@ -220,7 +220,7 @@ export const GetAppointmentResponse = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()
@@ -238,7 +238,7 @@ export const UpdateAppointmentBody = zod.object({
   "patientId": zod.number().optional(),
   "treatmentId": zod.number().optional(),
   "appointmentDate": zod.string().optional(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']).optional(),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']).optional(),
   "notes": zod.string().optional(),
   "cost": zod.number().optional()
 })
@@ -250,7 +250,7 @@ export const UpdateAppointmentResponse = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()
@@ -413,7 +413,7 @@ export const GetTodayAppointmentsResponseItem = zod.object({
   "treatmentId": zod.number().nullish(),
   "treatmentName": zod.string().nullish(),
   "appointmentDate": zod.string(),
-  "status": zod.enum(['scheduled', 'completed', 'cancelled', 'no_show']),
+  "status": zod.enum(['scheduled', 'waiting', 'in_examination', 'completed', 'cancelled', 'no_show']),
   "notes": zod.string().nullish(),
   "cost": zod.number().nullish(),
   "createdAt": zod.string()

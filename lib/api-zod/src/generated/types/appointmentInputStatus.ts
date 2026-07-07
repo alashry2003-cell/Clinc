@@ -11,6 +11,8 @@ export type AppointmentInputStatus = typeof AppointmentInputStatus[keyof typeof 
 
 export const AppointmentInputStatus = {
   scheduled: 'scheduled',
+  waiting: 'waiting',
+  in_examination: 'in_examination',
   completed: 'completed',
   cancelled: 'cancelled',
   no_show: 'no_show',

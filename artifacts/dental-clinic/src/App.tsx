@@ -8,6 +8,8 @@ import Treatments from "./pages/Treatments";
 import TreatmentForm from "./pages/TreatmentForm";
 import Payments from "./pages/Payments";
 import PaymentForm from "./pages/PaymentForm";
+import Secretary from "./pages/Secretary";
+import ExaminationRoom from "./pages/ExaminationRoom";
 import { AppLayout } from "./components/layout/AppLayout";
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
@@ -37,6 +39,9 @@ function Router() {
         
         <Route path="/payments" component={Payments} />
         <Route path="/payments/new" component={PaymentForm} />
+
+        <Route path="/secretary" component={Secretary} />
+        <Route path="/examination" component={ExaminationRoom} />
         
         <Route component={NotFound} />
       </Switch>

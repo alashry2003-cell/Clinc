@@ -4,6 +4,10 @@ export const getStatusBadgeColor = (status: string) => {
   switch (status) {
     case "scheduled":
       return "bg-blue-100 text-blue-800 border-blue-200";
+    case "waiting":
+      return "bg-amber-100 text-amber-800 border-amber-200";
+    case "in_examination":
+      return "bg-teal-100 text-teal-800 border-teal-200";
     case "completed":
       return "bg-green-100 text-green-800 border-green-200";
     case "cancelled":
@@ -19,6 +23,10 @@ export const getStatusLabel = (status: string) => {
   switch (status) {
     case "scheduled":
       return "مجدول";
+    case "waiting":
+      return "في الانتظار";
+    case "in_examination":
+      return "في الكشف";
     case "completed":
       return "مكتمل";
     case "cancelled":
