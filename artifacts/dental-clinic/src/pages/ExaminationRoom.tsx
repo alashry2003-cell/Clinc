@@ -333,6 +333,16 @@ export default function ExaminationRoom() {
                     )}
                   </div>
                 </div>
+
+                {/* Quick-complete button */}
+                <Button
+                  className="flex-shrink-0 gap-2 bg-green-600 hover:bg-green-700 h-10 px-4"
+                  onClick={() => form.handleSubmit(handleComplete)()}
+                  disabled={updateAppointment.isPending || createPayment.isPending}
+                >
+                  <CheckCircle className="w-4 h-4" />
+                  إنهاء الجلسة
+                </Button>
               </CardContent>
             </Card>
 
